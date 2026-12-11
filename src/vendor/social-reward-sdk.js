@@ -1,9 +1,9 @@
-// Social Reward Game SDK 1.0.0 – unverändert aus paradoksfinans/social-reward (packages/sdk/dist). Nicht von Hand ändern.
+// Social Reward Game SDK 1.0.1 – unverändert aus paradoksfinans/social-reward (packages/sdk/dist). Nicht von Hand ändern.
 // src/protocol.ts
 var PROTOCOL = "social-reward/1";
 
 // src/index.ts
-var VERSION = "1.0.0";
+var VERSION = "1.0.1";
 var SocialRewardError = class extends Error {
   constructor(code, message, status) {
     super(message != null ? message : code);
@@ -87,6 +87,7 @@ var SocialRewardClient = class {
     var _a;
     const r = await this.api("POST", "/rewards", { rule, score: opts.score, idempotencyKey: (_a = opts.key) != null ? _a : `${rule}-${uid()}` });
     this.emit("balance", r.balance);
+    if (r.granted > 0) this.post({ p: PROTOCOL, type: "event", name: "balance" });
     return r;
   }
   /** Spend SRC on an item from this game's store. The host app shows a confirmation dialog first. */
