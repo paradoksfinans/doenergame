@@ -34,6 +34,7 @@ import { applyCity, citySnap, fullCity, save } from './save.js';
 import { t, fmt } from './i18n.js';
 import { M, addGems, applyOutfit } from './meta.js';
 import { lifeMax } from './achievements.js';
+import { reward } from './platform.js';
 import { burst } from './confetti.js';
 import { evtPoints } from './festival.js';
 import { walkable, roomObstacles } from './rooms.js';
@@ -365,6 +366,7 @@ export function nextCity() {
   const c = cityOf(G.city);
   addGems(5);
   lifeMax('cities', G.city + 1);
+  reward('city_opened', `city-${(M.pres && M.pres.lvl) || 0}-${G.city}`, G.city + 1);
   burst(140);
   showBanner(
     t('Willkommen in {c}!', { c: t(c.name) }),

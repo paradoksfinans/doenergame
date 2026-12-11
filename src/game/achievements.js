@@ -5,6 +5,7 @@ import { $, showBanner } from './hud.js';
 import { M, addGems, closeSheets, openSheet, saveMeta } from './meta.js';
 import { burst } from './confetti.js';
 import { t, fmt } from './i18n.js';
+import { reward } from './platform.js';
 
 export let $ach;
 
@@ -119,6 +120,7 @@ export function renderAch() {
         M.achClaimed.push(a.id);
         saveMeta();
         addGems(a.g);
+        reward('achievement', `ach-${a.id}`);
         chord();
         burst(80);
         renderAch();

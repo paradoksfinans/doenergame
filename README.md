@@ -18,6 +18,16 @@ npm run format     # Code einheitlich formatieren
 
 Test-Hilfe: Mit `?debug` hinter der Adresse (z. B. `http://localhost:5173/?debug`) stehen in der Browser-Konsole `__G()` (Spielstand), `__M` (Münzen, Outfits, Erfolge) und `__unlock('id')` (Ausbaustufe sofort freischalten) zur Verfügung.
 
+## Social Reward
+
+Döner Palast läuft auch in der Social-Reward-App (Spieleplattform mit der virtuellen Währung SRC). Die Anbindung steckt in `src/game/platform.js`, das SDK liegt unverändert in `src/vendor/social-reward-sdk.js`.
+
+- Wird das Spiel direkt geöffnet (Browser, eigene Android-App), ist die Plattform aus und alles läuft wie bisher.
+- In der Plattform meldet das Spiel Stadt-Level (`level_up`), neue Filialen (`city_opened`), abgeholte Erfolge (`achievement`) und Prestige (`prestige`). Wie viele SRC es dafür gibt, legt der Server fest (Admin → Spiele → Belohnungsregeln). Jede Meldung hat einen festen Schlüssel, damit nichts doppelt gutgeschrieben wird.
+- Der Lebenszeit-Umsatz geht an die Rangliste der Plattform.
+- Videos zeigt die Plattform-App. Das Spiel enthält kein Werbe-SDK mehr (AdMob wurde entfernt). In der eigenständigen Android-App gibt es deshalb keine Videos; die Video-Knöpfe sind dort ausgeblendet.
+- Im Shop gibt es in der Plattform statt Echtgeld-Käufen Artikel für SRC (SKUs in `SRC_ITEMS` in `platform.js`, Preise im Admin).
+
 ## Aufbau
 
 ```

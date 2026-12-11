@@ -19,7 +19,6 @@
     "vite-plugin-singlefile": "^2.3.3"
   },
   "dependencies": {
-    "@capacitor-community/admob": "^8.1.0",
     "@capacitor/android": "^8.5.2",
     "@capacitor/core": "^8.5.2",
     "@capgo/native-purchases": "^8.8.1",

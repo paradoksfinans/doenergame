@@ -1,65 +1,37 @@
 // ads.js – freiwillige Belohnungs-Videos („Video ansehen → Bonus“).
-// In der Android-App über Google AdMob (vorerst mit Googles offiziellen TEST-Anzeigen),
-// im Browser/Artefakt als simulierte 5-Sekunden-Werbung, damit sich der Ablauf testen lässt.
-// Für echte Einnahmen später nur AD_UNIT und APP_ID (AndroidManifest.xml) durch die eigenen IDs ersetzen
-// und TESTING auf false stellen.
+// In der Social-Reward-App zeigt die Haupt-App das Video (nativ über AppLovin MAX bzw. Unity LevelPlay);
+// das Spiel selbst enthält KEIN Werbe-SDK mehr (Google AdMob wurde entfernt).
+// Im Browser ohne Plattform gibt es weiter die simulierte 5-Sekunden-Werbung zum Testen.
+// In der eigenständigen Android-App gibt es ohne Plattform keine Videos.
 import { t } from './i18n.js';
 import { audioInit } from './audio.js';
 import { M } from './meta.js';
-
-const TESTING = true;
-// Googles öffentliche Test-ID für Belohnungs-Videos (Android)
-const AD_UNIT = 'ca-app-pub-3940256099942544/5224354917';
+import { platform } from './platform.js';
 
 const native = () =>
   !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-let admob = null,
-  ready = false,
-  loading = null;
 
-async function initNative() {
-  if (admob) return admob;
-  const mod = await import('@capacitor-community/admob');
-  admob = mod.AdMob;
-  await admob.initialize({ initializeForTesting: TESTING });
-  // Einwilligung (DSGVO): Google-Formular zeigen, falls nötig
-  try {
-    const info = await admob.requestConsentInfo();
-    if (info.isConsentFormAvailable && info.status === 'REQUIRED') await admob.showConsentForm();
-  } catch (e) {}
-  return admob;
-}
-
-function preload() {
-  if (!native()) return Promise.resolve();
-  if (ready) return Promise.resolve();
-  if (loading) return loading;
-  loading = initNative()
-    .then(a => a.prepareRewardVideoAd({ adId: AD_UNIT, isTesting: TESTING }))
-    .then(() => (ready = true))
-    .catch(() => (ready = false))
-    .finally(() => (loading = null));
-  return loading;
-}
+/** Gibt es gerade überhaupt Videos? (Nicht in der eigenständigen Android-App ohne Plattform.) */
+export const adsAvailable = () => !!platform() || !!(M.iap && M.iap.werbefrei) || !native();
 
 /** Zeigt ein Belohnungs-Video. Ergebnis: true = bis zum Ende angesehen (Belohnung geben). */
-export async function showRewarded() {
+export async function showRewarded(placement = 'bonus') {
   audioInit();
-  // Werbefrei gekauft: Belohnung sofort, ohne Video
+  const sr = platform();
+  if (sr) {
+    try {
+      const r = await sr.showRewardedAd(`doener_${placement}`);
+      return !!(r && r.rewarded);
+    } catch (e) {
+      toast(t('Gerade ist kein Video verfügbar – versuch es gleich nochmal'));
+      return false;
+    }
+  }
+  // Werbefrei gekauft (nur eigenständige App): Belohnung sofort, ohne Video
   if (M.iap && M.iap.werbefrei) return true;
   if (!native()) return simulated();
-  try {
-    await preload();
-    if (!ready) throw new Error('not loaded');
-    ready = false;
-    const r = await admob.showRewardVideoAd();
-    return !!r;
-  } catch (e) {
-    toast(t('Gerade ist kein Video verfügbar – versuch es gleich nochmal'));
-    return false;
-  } finally {
-    setTimeout(preload, 1500);
-  }
+  toast(t('Gerade ist kein Video verfügbar – versuch es gleich nochmal'));
+  return false;
 }
 
 // ---------------------------------------------------------------- Simulation im Browser
@@ -99,6 +71,5 @@ function toast(msg) {
 }
 
 export function initAds() {
-  // Video schon im Hintergrund vorladen, damit es beim Antippen sofort startet
-  setTimeout(preload, 4000);
+  // Vorladen übernimmt die Haupt-App der Plattform.
 }

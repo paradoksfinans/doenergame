@@ -41,6 +41,7 @@ import { initGfx } from './game/gfx.js';
 import { initLoop } from './game/loop.js';
 import { initAds } from './game/ads.js';
 import { initOffers } from './game/offers.js';
+import { initPlatform } from './game/platform.js';
 
 // Reihenfolge entspricht dem Original – bitte nicht umsortieren.
 initI18n();
@@ -78,6 +79,8 @@ initGfx();
 initAds();
 initOffers();
 initLoop();
+// Social Reward: verbindet sich nur, wenn das Spiel in der Social-Reward-App läuft
+initPlatform();
 
 // Test-Hilfe: nur mit ?debug in der Adresse aktiv
 if (new URLSearchParams(location.search).has('debug')) {
