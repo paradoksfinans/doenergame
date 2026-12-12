@@ -6,7 +6,7 @@ import { G } from './state.js';
 import { t, fmt } from './i18n.js';
 import { $, bumpMoney, showBanner } from './hud.js';
 import { M, saveMeta, giveBoost, openSheet, closeSheets, renderWheelBtn } from './meta.js';
-import { showRewarded } from './ads.js';
+import { showRewarded, adsAvailable } from './ads.js';
 import { sfx } from './audio.js';
 
 const VIDEO_COOLDOWN = 4 * 60 * 1000,
@@ -35,9 +35,9 @@ export function offersHud(dt) {
   const b = $('vidChip');
   if (!b) return;
   // erst anbieten, wenn der Laden läuft (Kasse gekauft)
-  b.hidden = !(G.unlocked.has('cashier') && videoReady());
+  b.hidden = !(G.unlocked.has('cashier') && videoReady() && adsAvailable());
   const w = $('spinAdBtn');
-  if (w) w.hidden = !wheelAdReady();
+  if (w) w.hidden = !(wheelAdReady() && adsAvailable());
 }
 
 // ---------------------------------------------------------------- 2. Offline-Einnahmen
@@ -45,6 +45,7 @@ let offline = 0;
 export function offerOffline(amount) {
   offline = amount;
   $('offAmt').textContent = '+' + fmt(amount) + ' €';
+  $('offDouble').hidden = !adsAvailable();
   // warten, bis kein anderes Fenster (z. B. Tagesbonus) offen ist
   const tryOpen = () => {
     if ([...document.querySelectorAll('.sheet')].some(s => !s.hidden)) return setTimeout(tryOpen, 700);

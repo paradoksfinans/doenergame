@@ -3522,5 +3522,9 @@
  "Goldmünzen gibt es für Aufgaben, Tagesbonus, Glücksrad, Erfolge und Bonus-Kisten – oder hier im Shop.": {
   "en": "You get gold coins from tasks, daily bonus, lucky wheel, achievements and bonus crates – or here in the shop.",
   "tr": "Altınları görevlerden, günlük bonustan, çarktan, başarılardan ve bonus sandıklardan – ya da burada mağazadan alırsın."
+ },
+ "Nicht genug SRC": {
+  "en": "Not enough SRC",
+  "tr": "Yeterli SRC yok"
  }
 }

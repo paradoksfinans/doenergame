@@ -7,6 +7,7 @@ import { $, showBanner, bumpMoney } from './hud.js';
 import { t, fmt } from './i18n.js';
 import { burst } from './confetti.js';
 import { chord, sfx, audioInit } from './audio.js';
+import { inPlatform, onPlatform, platform, SRC_ITEMS } from './platform.js';
 
 // type: c = Verbrauchsgut (mehrfach kaufbar), n = einmalig (bleibt für immer)
 export const PRODUCTS = [
@@ -229,13 +230,86 @@ function row(name, desc, btnText, onClick, opts = {}) {
   r.append(n, b, d);
   return r;
 }
+// ---------------------------------------------------------------- Social Reward: Kauf mit SRC
+// In der Plattform gibt es keine Echtgeld-Käufe im Spiel (das regelt die Haupt-App über App Store / Google Play).
+// Stattdessen kauft man hier mit SRC. Der Preis kommt vom Server, die Haupt-App fragt vor dem Abbuchen nach.
+let srcStore = null,
+  srcBusy = false;
+
+function grantSrc(sku, silent) {
+  const it = SRC_ITEMS[sku];
+  if (!it) return;
+  if (it.gems) addGems(it.gems);
+  if (it.outfit && !M.owned.includes(it.outfit)) {
+    M.owned.push(it.outfit);
+    if (!silent) {
+      M.outfit = it.outfit;
+      applyOutfit();
+    }
+  }
+  saveMeta();
+  if (silent) return;
+  burst(90);
+  chord();
+  sfx('cash', 0.8);
+  bumpMoney();
+}
+
+async function buySrc(item) {
+  const sr = platform();
+  if (!sr || srcBusy) return;
+  audioInit();
+  srcBusy = true;
+  try {
+    const r = await sr.spend(item.sku);
+    if (r && r.ok) {
+      grantSrc(item.sku);
+      showBanner(t('Danke für deinen Kauf!'), t('{n} ist freigeschaltet', { n: item.name }));
+      srcStore = null;
+    } else if (r && !r.cancelled) showBanner(t('Kauf nicht möglich'), t('Nicht genug SRC'));
+  } catch (e) {
+    showBanner(t('Kauf nicht möglich'), t('Bitte später erneut versuchen'));
+  } finally {
+    srcBusy = false;
+    renderShop();
+  }
+}
+
+function renderSrcShop(el) {
+  const sr = platform();
+  if (!srcStore) {
+    el.append(Object.assign(document.createElement('div'), { className: 'd', textContent: '…' }));
+    sr.getStore()
+      .then(items => {
+        srcStore = items.filter(i => SRC_ITEMS[i.sku]);
+        renderShop();
+      })
+      .catch(() => {});
+    return;
+  }
+  for (const item of srcStore) {
+    const own = item.kind !== 'item' && item.owned;
+    el.append(
+      row(item.name, '', own ? t('Gekauft') : `${item.price} SRC`, () => buySrc(item), { disabled: own }),
+    );
+  }
+}
+
 export function renderIap() {
   const el = $('iapList');
   if (!el) return;
   el.innerHTML = '';
+  if (inPlatform()) renderSrcShop(el);
+  else renderRealMoney(el);
+  renderGemUses();
+}
+
+function renderRealMoney(el) {
   for (const p of PRODUCTS) {
     if (p.pres && !(M.pres && (M.pres.lvl > 0 || M.pres.pts > 0)) && G.city < 4) continue;
     const own = p.type === 'n' && owns(p.id);
+    // Die App enthält keine Werbung mehr: „Werbefrei“ wird nicht mehr verkauft, bleibt aber für Käufer sichtbar.
+    if (p.id === 'werbefrei' && !own) continue;
     el.append(
       row(t(p.name), t(p.desc), own ? t('Gekauft') : prices[p.id] || p.eur, () => buy(p), {
         disabled: own,
@@ -251,6 +325,9 @@ export function renderIap() {
   rb.onclick = () =>
     native() ? restore(false) : showBanner(t('Nur in der App'), t('Im Browser gibt es nur Testkäufe'));
   el.append(rb);
+}
+
+function renderGemUses() {
   // Münzen ausgeben: sofort Geld oder Boosts
   const gl = $('gemUseList');
   if (!gl) return;
@@ -305,4 +382,13 @@ export function renderIap() {
 export function initIap() {
   I();
   if (native()) setTimeout(initNative, 2500);
+  // Dauerhafte SRC-Käufe (z. B. Outfits) nach Gerätewechsel wiederherstellen
+  onPlatform(sr =>
+    sr
+      .getInventory()
+      .then(skus => {
+        for (const sku of skus) if (SRC_ITEMS[sku] && SRC_ITEMS[sku].outfit) grantSrc(sku, true);
+      })
+      .catch(() => {}),
+  );
 }

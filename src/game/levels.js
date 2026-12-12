@@ -10,6 +10,7 @@ import { ratePerMin } from './update.js';
 import { save } from './save.js';
 import { mechIntro, mechOf } from './citymech.js';
 import { t, fmt } from './i18n.js';
+import { reward, submitEarnings } from './platform.js';
 
 export const MAX_LEVEL = 10;
 
@@ -152,9 +153,11 @@ export function levelsTick(dt) {
   tickT -= dt;
   if (tickT > 0) return;
   tickT = 0.5;
+  submitEarnings(M.life && M.life.earned);
   const pr = levelProgress();
   if (pr.lv >= MAX_LEVEL || pr.bought < pr.pads.length || !pr.g || !pr.g.done) return;
   G.cityLv++;
+  reward('level_up', `lvl-${(M.pres && M.pres.lvl) || 0}-${G.city}-${G.cityLv}`, G.cityLv);
   const gems = 1 + Math.floor(G.cityLv / 3) + ((M.pres && M.pres.ups && M.pres.ups.pGems) || 0);
   addGems(gems);
   const next = levelPads(G.cityLv).map(p => padName(p));
