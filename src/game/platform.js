@@ -9,6 +9,8 @@
 // und alles hier tut nichts – das Spiel läuft wie bisher.
 import { init } from '../vendor/social-reward-sdk.js';
 
+// Only accept the Social Reward host app (web, iOS, Android); the local dev host only when the game itself runs locally.
+const HOST_ORIGINS = ['https://play.socialrewardcoin.com', 'capacitor://localhost', 'https://localhost'].concat(/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? ['http://localhost:5173'] : []);
 let sr = null;
 const queue = [];
 
@@ -67,7 +69,7 @@ export function submitEarnings(total) {
 
 export async function initPlatform() {
   try {
-    sr = await init({ timeout: 3000 });
+    sr = await init({ timeout: 3000, hostOrigins: HOST_ORIGINS });
   } catch (e) {
     sr = null;
     queue.length = 0;
