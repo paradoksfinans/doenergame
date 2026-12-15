@@ -11,7 +11,8 @@ import { cam } from './render.js';
 import { flyers, texts } from './fx.js';
 import { burst } from './confetti.js';
 import { sfx, chord, audioInit } from './audio.js';
-import { showRewarded } from './ads.js';
+import { showRewarded, adsAvailable } from './ads.js';
+import { reward } from './platform.js';
 
 // Äste des Prestige-Baums
 export const PRES_UPS = [
@@ -109,6 +110,7 @@ function doPrestige(mul) {
   P.lvl++;
   P.pts += gain;
   P.total += gain;
+  reward('prestige', `prestige-${P.lvl}`, P.lvl);
   M.runEarn = 0;
   saveMeta();
   try {
@@ -148,7 +150,8 @@ function renderPres() {
   );
   const go = $('presGo'),
     ad = $('presGoAd');
-  go.hidden = ad.hidden = !avail;
+  go.hidden = !avail;
+  ad.hidden = !avail || !adsAvailable();
   $('presLocked').hidden = avail;
   if (avail) {
     go.textContent =
@@ -257,7 +260,7 @@ export function initPrestige() {
   };
   $('presGoAd').onclick = async () => {
     if (!presAvailable()) return;
-    if (await showRewarded()) doPrestige(2);
+    if (await showRewarded('prestige')) doPrestige(2);
   };
   updPresBtn();
 }

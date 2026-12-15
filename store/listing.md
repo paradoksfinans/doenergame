@@ -92,12 +92,9 @@ Türkçe, Almanca ve İngilizce.
 ## Angaben in der Play Console
 
 **Datensicherheit (Data safety):**
-- Erhebt die App Daten? → Ja (nur durch das Werbe-SDK Google AdMob)
-- Gerät oder andere IDs (Werbe-ID) → erhoben, geteilt, Zweck: Werbung/Marketing, Betrugsprävention
-- App-Aktivität / App-Interaktionen, Diagnose (Absturzprotokolle) → durch AdMob erhoben, Zweck: Werbung, Analyse
-- Ungefährer Standort (aus IP) → durch AdMob, Zweck: Werbung
+- Erhebt die App Daten? → Nein (ab der nächsten Version ist kein Werbe-SDK mehr enthalten; Käufe laufen über Google Play)
 - Daten bei der Übertragung verschlüsselt → Ja · Nutzer können Löschung beantragen → Nein (kein Konto; Spielstand nur auf dem Gerät)
 
 **Einstufung (Fragebogen):** keine Gewalt, keine Glücksspiele um echtes Geld (Glücksrad nur mit Spielwährung, kein Kauf), keine Nutzerinteraktion/Chat → voraussichtlich USK 0 / PEGI 3
-**Zielgruppe:** 13 Jahre und älter (sonst gelten strengere Familien-Richtlinien für Werbung)
-**Werbe-ID-Erklärung:** Ja, die App nutzt die Werbe-ID (AdMob)
+**Zielgruppe:** 13 Jahre und älter
+**Werbe-ID-Erklärung:** Nein, die App nutzt die Werbe-ID nicht (AdMob wurde entfernt)
